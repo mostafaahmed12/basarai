@@ -59,4 +59,4 @@ lint:
 	cd frontend && npm run lint
 
 test:
-	cd backend && pytest
+	cd backend && source venv/bin/activate && pytest

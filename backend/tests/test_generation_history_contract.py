@@ -147,6 +147,12 @@ def test_build_detail_response_succeeded_has_download_filename():
     assert detail.provider_request_id == "req_abc"
 
 
+def test_build_detail_response_keeps_arabic_brand_name_in_json():
+    detail = _build_detail_response(_sample_row(), "مقهى القاهرة")
+    payload = json.loads(detail.model_dump_json())
+    assert payload["download_filename"].startswith("مقهى-القاهرة-")
+
+
 def test_build_detail_response_failed_has_no_download():
     detail = _build_detail_response(_sample_row(
         status="failed",

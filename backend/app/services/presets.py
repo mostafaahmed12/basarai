@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 PLATFORM_PRESETS: dict[str, tuple[int, int, str]] = {
@@ -38,11 +39,22 @@ MODEL_FOR_PROVIDER: dict[str, str] = {
     "gemini": "gemini-3-pro-image-preview",
 }
 
-_BRAND_NAME_NON_ALNUM = re.compile(r"[^a-z0-9]+")
+_REPEATED_HYPHENS = re.compile(r"-+")
+
+
+def _filename_char(char: str) -> str:
+    category = unicodedata.category(char)
+    # Letters, marks and numbers of any language. Marks cover Arabic diacritics.
+    if category[0] in "LMN":
+        return char
+    # Invisible format characters, such as text direction marks, are dropped.
+    return "" if category == "Cf" else "-"
 
 
 def sanitize_brand_name(raw: str) -> str:
-    cleaned = _BRAND_NAME_NON_ALNUM.sub("-", raw.lower()).strip("-")
+    # NFC gives the same name one spelling, however it was typed.
+    name = unicodedata.normalize("NFC", raw.lower())
+    cleaned = _REPEATED_HYPHENS.sub("-", "".join(map(_filename_char, name))).strip("-")
     if not cleaned:
         return "brand"
     truncated = cleaned[:40].rstrip("-")
